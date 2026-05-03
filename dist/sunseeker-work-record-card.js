@@ -191,11 +191,11 @@ class SunseekerWorkRecordCard extends HTMLElement {
 :host { display: block; font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif); }
 
 .card {
-  background: var(--ha-card-background, var(--card-background-color, #1c1c1e));
+  background: var(--ha-card-background, var(--card-background-color, #fff));
   border-radius: var(--ha-card-border-radius, 12px);
-  box-shadow: var(--ha-card-box-shadow, 0 2px 8px rgba(0,0,0,.4));
+  box-shadow: var(--ha-card-box-shadow, 0 2px 8px rgba(0,0,0,.15));
   overflow: hidden;
-  color: var(--primary-text-color, #e1e1e1);
+  color: var(--primary-text-color, #212121);
 }
 
 .header {
@@ -203,8 +203,8 @@ class SunseekerWorkRecordCard extends HTMLElement {
   font-size: 14px;
   font-weight: 600;
   letter-spacing: .3px;
-  background: var(--app-header-background-color, #111);
-  border-bottom: 1px solid rgba(255,255,255,0.08);
+  background: var(--app-header-background-color, var(--secondary-background-color, #f5f5f5));
+  border-bottom: 1px solid var(--divider-color, rgba(0,0,0,0.12));
 }
 
 .body {
@@ -216,8 +216,8 @@ class SunseekerWorkRecordCard extends HTMLElement {
 .sidebar {
   width: 210px;
   flex-shrink: 0;
-  background: var(--secondary-background-color, #1a1a1a);
-  border-right: 1px solid var(--divider-color, rgba(0,0,0,0.15));
+  background: var(--secondary-background-color, #f9f9f9);
+  border-right: 1px solid var(--divider-color, rgba(0,0,0,0.12));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -228,8 +228,8 @@ class SunseekerWorkRecordCard extends HTMLElement {
   font-weight: 700;
   letter-spacing: .7px;
   text-transform: uppercase;
-  color: var(--secondary-text-color, #5f6368);
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  color: var(--secondary-text-color, #757575);
+  border-bottom: 1px solid var(--divider-color, rgba(0,0,0,0.08));
 }
 .sb-list {
   flex: 1;
@@ -245,45 +245,45 @@ class SunseekerWorkRecordCard extends HTMLElement {
   cursor: pointer;
   border-radius: 4px;
   margin: 1px 4px;
-  color: var(--primary-text-color, #e1e1e1);
+  color: var(--primary-text-color, #212121);
   border: 1px solid transparent;
 }
 .rec-item:hover { background: rgba(127,127,127,0.15); }
 .rec-item.sel   {
   background: rgba(3,169,244,0.15);
-  border-color: rgba(3,169,244,0.35);
+  border-color: rgba(3,169,244,0.45);
 }
 .rec-date { font-size: 12px; font-weight: 600; }
-.rec-meta { font-size: 11px; color: var(--secondary-text-color, #9f9f9f); }
-.rec-ok   { font-size: 10px; color: #7CFC00; }
-.rec-fail { font-size: 10px; color: #F08080; }
+.rec-meta { font-size: 11px; color: var(--secondary-text-color, #757575); }
+.rec-ok   { font-size: 10px; color: #2e7d32; }
+.rec-fail { font-size: 10px; color: #c62828; }
 .sb-empty {
   font-size: 12px;
-  color: var(--secondary-text-color, #8f8f8f);
+  color: var(--secondary-text-color, #757575);
   padding: 12px 10px;
 }
 .sb-actions {
   display: flex;
   gap: 4px;
   padding: 5px 6px;
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid var(--divider-color, rgba(0,0,0,0.08));
   flex-shrink: 0;
 }
 .sb-btn {
   flex: 1;
   padding: 5px 4px;
   border-radius: 5px;
-  border: 1px solid rgba(255,255,255,0.12);
-  background: rgba(255,255,255,0.06);
-  color: var(--primary-text-color, #e1e1e1);
+  border: 1px solid var(--divider-color, rgba(0,0,0,0.2));
+  background: rgba(127,127,127,0.08);
+  color: var(--primary-text-color, #212121);
   font-size: 11px;
   cursor: pointer;
   text-align: center;
   white-space: nowrap;
 }
-.sb-btn:hover:not(:disabled) { background: rgba(255,255,255,0.14); }
+.sb-btn:hover:not(:disabled) { background: rgba(127,127,127,0.18); }
 .sb-btn:disabled { opacity: 0.4; cursor: default; }
-.sb-btn.primary { border-color: rgba(3,169,244,0.5); color: #03A9F4; }
+.sb-btn.primary { border-color: rgba(3,169,244,0.6); color: var(--primary-color, #03A9F4); }
 
 /* ── Canvas area ── */
 .canvas-wrap {
@@ -314,9 +314,9 @@ canvas {
 .statusbar {
   padding: 3px 12px;
   font-size: 11px;
-  color: rgba(255,255,255,0.4);
-  background: rgba(0,0,0,0.25);
-  border-top: 1px solid rgba(255,255,255,0.05);
+  color: var(--secondary-text-color, rgba(0,0,0,0.54));
+  background: var(--secondary-background-color, rgba(0,0,0,0.03));
+  border-top: 1px solid var(--divider-color, rgba(0,0,0,0.08));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -324,7 +324,7 @@ canvas {
 
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: rgba(127,127,127,0.35); border-radius: 3px; }
 </style>
 
 <div class="card">
@@ -375,8 +375,8 @@ canvas {
       const dur = wrFmtDuration(Number(r.time || 0));
       const area = Math.round(Number(r.area || 0));
       const ok = r.normalDone
-        ? '<span class="rec-ok">&#10003; Completed</span>'
-        : '<span class="rec-fail">&#10007; Interrupted</span>';
+        ? '<span class="rec-ok">&#10003;&nbsp;Completed</span>'
+        : '<span class="rec-fail">&#10007;&nbsp;Interrupted</span>';
       return `<div class="rec-item${sel}" data-id="${r.id}" data-url="${r.url || ''}">
         <span class="rec-date">${wrFmtDate(r.start)}</span>
         <span class="rec-meta">${area} m&#178;  &middot;  ${dur}</span>
@@ -721,11 +721,11 @@ class SunseekerWorkRecordCardEditor extends HTMLElement {
     this.shadowRoot.innerHTML = `
 <style>
   .form { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
-  label { font-size: 12px; font-weight: 500; color: var(--secondary-text-color, #888); margin-bottom: 2px; display: block; }
+  label { font-size: 12px; font-weight: 500; color: var(--secondary-text-color, #757575); margin-bottom: 2px; display: block; }
   input[type=text] {
     width: 100%; box-sizing: border-box;
-    padding: 8px 10px; border-radius: 6px; border: 1px solid var(--divider-color, #444);
-    background: var(--card-background-color, #1c1c1e); color: var(--primary-text-color, #e1e1e1);
+    padding: 8px 10px; border-radius: 6px; border: 1px solid var(--divider-color, rgba(0,0,0,0.2));
+    background: var(--card-background-color, #fff); color: var(--primary-text-color, #212121);
     font-size: 14px;
   }
   input[type=text]:focus { outline: 2px solid var(--primary-color, #03a9f4); border-color: transparent; }
