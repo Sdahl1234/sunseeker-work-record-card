@@ -1,6 +1,5 @@
 'use strict';
 
-// Version: 6
 // ─── Region visual config (same colours as map-edit-card) ────────────────────
 const WR_REGION_CONFIG = {
   region_work: {
@@ -118,6 +117,11 @@ class SunseekerWorkRecordCard extends HTMLElement {
     this._config = config;
     const titleEl = this.shadowRoot.getElementById('card-title');
     if (titleEl) titleEl.textContent = config.title || 'Work Records';
+    const card = this.shadowRoot.querySelector('.card');
+    if (card) {
+      card.classList.remove('sidebar-left', 'sidebar-right', 'sidebar-top', 'sidebar-bottom');
+      card.classList.add(`sidebar-${config.sidebar_position || 'left'}`);
+    }
     if (this._hass) this._tryUpdate();
   }
 
@@ -325,9 +329,66 @@ canvas {
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(127,127,127,0.35); border-radius: 3px; }
+
+/* ── Sidebar position variants ── */
+.card.sidebar-right .body {
+  flex-direction: row-reverse;
+}
+.card.sidebar-right .sidebar {
+  border-right: none;
+  border-left: 1px solid var(--divider-color, rgba(0,0,0,0.12));
+}
+.card.sidebar-top .body    { flex-direction: column; }
+.card.sidebar-bottom .body { flex-direction: column-reverse; }
+.card.sidebar-top .sidebar,
+.card.sidebar-bottom .sidebar {
+  width: 100%;
+  height: 90px;
+  flex-direction: row;
+  border-right: none;
+  border-bottom: 1px solid var(--divider-color, rgba(0,0,0,0.12));
+}
+.card.sidebar-bottom .sidebar {
+  border-bottom: none;
+  border-top: 1px solid var(--divider-color, rgba(0,0,0,0.12));
+}
+.card.sidebar-top .sb-title,
+.card.sidebar-bottom .sb-title { display: none; }
+.card.sidebar-top .sb-list,
+.card.sidebar-bottom .sb-list {
+  display: flex;
+  flex-direction: row;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px;
+  gap: 4px;
+}
+.card.sidebar-top .sb-list::-webkit-scrollbar,
+.card.sidebar-bottom .sb-list::-webkit-scrollbar { height: 3px; width: 0; }
+.card.sidebar-top .rec-item,
+.card.sidebar-bottom .rec-item {
+  flex-shrink: 0;
+  min-width: 120px;
+  max-width: 160px;
+}
+.card.sidebar-top .sb-actions,
+.card.sidebar-bottom .sb-actions {
+  flex-direction: column;
+  border-top: none;
+  border-left: 1px solid var(--divider-color, rgba(0,0,0,0.08));
+  padding: 4px;
+  width: auto;
+  gap: 4px;
+  justify-content: center;
+}
+.card.sidebar-top .sb-btn,
+.card.sidebar-bottom .sb-btn {
+  flex: unset;
+  padding: 5px 8px;
+}
 </style>
 
-<div class="card">
+<div class="card sidebar-left">
   <div class="header" id="card-title">Work Records</div>
   <div class="body">
     <div class="sidebar">
@@ -729,6 +790,12 @@ class SunseekerWorkRecordCardEditor extends HTMLElement {
     font-size: 14px;
   }
   input[type=text]:focus { outline: 2px solid var(--primary-color, #03a9f4); border-color: transparent; }
+  select {
+    width: 100%; box-sizing: border-box;
+    padding: 8px 10px; border-radius: 6px; border: 1px solid var(--divider-color, rgba(0,0,0,0.2));
+    background: var(--card-background-color, #fff); color: var(--primary-text-color, #212121);
+    font-size: 14px;
+  }
 </style>
 <div class="form">
   <div>
@@ -739,6 +806,19 @@ class SunseekerWorkRecordCardEditor extends HTMLElement {
     <label>Card title</label>
     <input type="text" id="title-input" placeholder="Work Records" />
   </div>
+  <div>
+    <label>Session list position</label>
+    <select id="position-select">
+      <option value="left">Left (default)</option>
+      <option value="right">Right</option>
+      <option value="top">Top</option>
+      <option value="bottom">Bottom</option>
+    </select>
+  </div>
+  <div>
+    Version 1.0.1
+  </div>
+
 </div>`;
 
     // Inject ha-entity-picker
@@ -761,6 +841,14 @@ class SunseekerWorkRecordCardEditor extends HTMLElement {
     });
     this._titleInput = titleInput;
 
+    const positionSelect = this.shadowRoot.getElementById('position-select');
+    positionSelect.addEventListener('change', e => {
+      const val = e.target.value;
+      this._config = { ...this._config, sidebar_position: val === 'left' ? undefined : val };
+      this._fire();
+    });
+    this._positionSelect = positionSelect;
+
     this._refresh();
   }
 
@@ -771,6 +859,9 @@ class SunseekerWorkRecordCardEditor extends HTMLElement {
     }
     if (this._titleInput) {
       this._titleInput.value = this._config.title || '';
+    }
+    if (this._positionSelect) {
+      this._positionSelect.value = this._config.sidebar_position || 'left';
     }
   }
 
