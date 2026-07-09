@@ -66,5 +66,13 @@ sidebar_position: right
 
 | Version | Notes |
 |---|---|
-| 1.0.1 | Current release |
+| 1.0.2 | Current release |
+| 1.0.1 | Previous release |
+
+### Current release (1.0.2)
+
+- Added theme-aware map styling for better dashboard integration.
+- Map background is now pure black in dark mode.
+- Map background is now pure white in light mode.
+- Tuned overlay and label contrast so map details remain readable in both modes.
 

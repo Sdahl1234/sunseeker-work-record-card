@@ -94,6 +94,7 @@ class SunseekerWorkRecordCard extends HTMLElement {
     // dedupe keys
     this._lastRecordsKey = null;
     this._lastDetailKey = null;
+    this._isDarkMode = null;
 
     // pagination
     this._currentPage = 1;
@@ -132,6 +133,15 @@ class SunseekerWorkRecordCard extends HTMLElement {
 
   _tryUpdate() {
     if (!this._hass || !this._config?.entity) return;
+
+    const darkMode = this._isDarkTheme();
+    if (darkMode !== this._isDarkMode) {
+      this._isDarkMode = darkMode;
+      this._applyTheme();
+      if (this._detail) this._redraw();
+      else this._redrawEmpty();
+    }
+
     const stateObj = this._hass.states[this._config.entity];
     if (!stateObj) {
       const list = this.shadowRoot.getElementById('sb-list');
@@ -293,7 +303,7 @@ class SunseekerWorkRecordCard extends HTMLElement {
 .canvas-wrap {
   flex: 1;
   position: relative;
-  background: #0d200d;
+  background: var(--sunseeker-map-bg, #0d200d);
   overflow: hidden;
 }
 canvas {
@@ -307,9 +317,9 @@ canvas {
   inset: 0;
   align-items: center;
   justify-content: center;
-  background: rgba(0,0,0,0.45);
+  background: var(--sunseeker-map-overlay-bg, rgba(0,0,0,0.45));
   font-size: 13px;
-  color: #fff;
+  color: var(--sunseeker-map-overlay-text, #fff);
   letter-spacing: .3px;
 }
 .loading-overlay.on { display: flex; }
@@ -544,10 +554,11 @@ canvas {
     const ctx = this._ctx;
     if (!ctx) return;
     const cw = this._canvas.width, ch = this._canvas.height;
+    const palette = this._getCanvasPalette();
     ctx.clearRect(0, 0, cw, ch);
-    ctx.fillStyle = '#0d200d';
+    ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, cw, ch);
-    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.fillStyle = palette.emptyText;
     ctx.font = '13px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -606,8 +617,9 @@ canvas {
     const ctx = this._ctx;
     if (!ctx || !this._detail) { this._redrawEmpty(); return; }
     const cw = this._canvas.width, ch = this._canvas.height;
+    const palette = this._getCanvasPalette();
     ctx.clearRect(0, 0, cw, ch);
-    ctx.fillStyle = '#0d200d';
+    ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, cw, ch);
 
     const mapData = this._detail.map || {};
@@ -620,7 +632,7 @@ canvas {
         const pts = wrParsePoints(r.points);
         if (pts.length < 2) continue;
         this._drawPoly(ctx, pts, cfg.fill, cfg.stroke);
-        if (cfg.label && r.name) this._drawLabel(ctx, pts, r.name);
+        if (cfg.label && r.name) this._drawLabel(ctx, pts, r.name, palette.labelText);
       }
     }
 
@@ -687,9 +699,9 @@ canvas {
       const label = `${wrFmtDate(rec.start)}  \u00B7  ${area} m\u00B2  \u00B7  ${dur}`;
       ctx.font = '10px sans-serif';
       const tw = ctx.measureText(label).width;
-      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.fillStyle = palette.infoBackground;
       ctx.fillRect(cw - tw - 18, ch - 22, tw + 14, 18);
-      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.fillStyle = palette.infoText;
       ctx.textAlign = 'right';
       ctx.fillText(label, cw - 6, ch - 9);
       ctx.textAlign = 'left';
@@ -717,18 +729,55 @@ canvas {
     }
   }
 
-  _drawLabel(ctx, pts, name) {
+  _drawLabel(ctx, pts, name, textColor) {
     if (!pts.length) return;
     let cx = 0, cy = 0;
     for (const [x, y] of pts) { cx += x; cy += y; }
     cx /= pts.length; cy /= pts.length;
     const [px, py] = this._m2c(cx, cy);
     ctx.font = '11px sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.fillStyle = textColor;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(name, px, py);
     ctx.textAlign = 'left';
+  }
+
+  _isDarkTheme() {
+    const darkMode = this._hass?.themes?.darkMode;
+    if (typeof darkMode === 'boolean') return darkMode;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? true;
+  }
+
+  _getCanvasPalette() {
+    if (this._isDarkTheme()) {
+      return {
+        background: '#000000',
+        emptyText: 'rgba(255,255,255,0.24)',
+        labelText: 'rgba(255,255,255,0.88)',
+        infoBackground: 'rgba(0,0,0,0.62)',
+        infoText: 'rgba(255,255,255,0.74)',
+        overlayBackground: 'rgba(0,0,0,0.52)',
+        overlayText: '#fff',
+      };
+    }
+
+    return {
+      background: '#ffffff',
+      emptyText: 'rgba(0,0,0,0.44)',
+      labelText: 'rgba(24,42,20,0.92)',
+      infoBackground: 'rgba(255,255,255,0.86)',
+      infoText: 'rgba(0,0,0,0.78)',
+      overlayBackground: 'rgba(255,255,255,0.78)',
+      overlayText: 'rgba(0,0,0,0.84)',
+    };
+  }
+
+  _applyTheme() {
+    const palette = this._getCanvasPalette();
+    this.style.setProperty('--sunseeker-map-bg', palette.background);
+    this.style.setProperty('--sunseeker-map-overlay-bg', palette.overlayBackground);
+    this.style.setProperty('--sunseeker-map-overlay-text', palette.overlayText);
   }
 
   // ── Zoom / Pan ────────────────────────────────────────────────────────────────
@@ -816,7 +865,7 @@ class SunseekerWorkRecordCardEditor extends HTMLElement {
     </select>
   </div>
   <div>
-    Version 1.0.1
+    Version 1.0.2
   </div>
 
 </div>`;
